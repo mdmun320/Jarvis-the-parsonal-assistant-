@@ -1,0 +1,6 @@
+{
+  "name": "Jarvis",
+  "description": "Jarvis - Advanced personal AI voice assistant with real-time Gemini Live voice conversation, biometric voice lock, background hotword wake, and full phone hardware control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
