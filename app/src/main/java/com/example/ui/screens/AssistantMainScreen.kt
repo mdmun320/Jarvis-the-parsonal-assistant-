@@ -111,6 +111,9 @@ fun AssistantMainScreen(
     onStopLive: () -> Unit = {},
     onToggleLiveMic: () -> Unit = {},
     onInterruptLiveSpeech: () -> Unit = {},
+    onSelectLanguage: (com.example.data.model.SupportedLanguage) -> Unit = {},
+    onSelectVoicePersona: (com.example.data.model.JarvisVoicePersona) -> Unit = {},
+    audioRmsProducer: (() -> Float)? = null,
     modifier: Modifier = Modifier
 ) {
     var inputText by remember { mutableStateOf("") }
@@ -123,23 +126,33 @@ fun AssistantMainScreen(
         }
     }
 
-    val quickCommands = listOf(
-        "⚡ Let's talk live",
-        "Test voice match",
-        "Train my voice",
-        "Turn on flashlight",
-        "Flashlight off",
-        "Set volume to 80%",
-        "Good morning routine",
-        "Bedtime routine",
-        "Focus mode",
-        "System diagnostic",
-        "Set alarm for 7:00 AM",
-        "Set timer for 5 minutes",
-        "Take note Buy groceries",
-        "Check battery status",
-        "Open camera"
-    )
+    val quickCommands = remember {
+        listOf(
+            "⚡ Let's talk live",
+            "🇧🇩 Speak in Bengali (বাংলা)",
+            "🇮🇳 Speak in Hindi (हिंदी)",
+            "🇬🇧 Speak in English",
+            "👩 Voice to Friday",
+            "🤖 Voice to Cyber",
+            "💻 STM32 Blink in C",
+            "🐍 Python Data Script",
+            "⚡ JavaScript Async Fetch",
+            "☕ Kotlin Android Snippet",
+            "🦀 Rust Embedded Example",
+            "🛠️ Debug / Optimize Code",
+            "Test voice match",
+            "Train my voice",
+            "Turn on flashlight",
+            "Flashlight off",
+            "Set volume to 80%",
+            "Good morning routine",
+            "Bedtime routine",
+            "System diagnostic",
+            "Set alarm for 7:00 AM",
+            "Take note Buy groceries",
+            "Check battery status"
+        )
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -357,6 +370,7 @@ fun AssistantMainScreen(
                                 isSpeaking = uiState.isSpeaking,
                                 isProcessing = uiState.isProcessing,
                                 audioRms = uiState.audioRms,
+                                audioRmsProducer = audioRmsProducer,
                                 onClick = {
                                     if (uiState.isListening) onStopListening() else onStartListening()
                                 },
@@ -645,7 +659,10 @@ fun AssistantMainScreen(
                 onStopLive = onStopLive,
                 onToggleMic = onToggleLiveMic,
                 onInterruptSpeech = onInterruptLiveSpeech,
-                onQuickAction = { onSendCommand(it) }
+                onQuickAction = { onSendCommand(it) },
+                onSelectLanguage = onSelectLanguage,
+                onSelectVoicePersona = onSelectVoicePersona,
+                audioRmsProducer = audioRmsProducer
             )
         }
     }

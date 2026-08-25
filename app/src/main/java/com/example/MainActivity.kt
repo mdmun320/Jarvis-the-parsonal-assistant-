@@ -205,7 +205,10 @@ fun AssistantApp(viewModel: AssistantViewModel) {
                     onStartLive = { viewModel.startLiveConversation() },
                     onStopLive = { viewModel.stopLiveConversation() },
                     onToggleLiveMic = { viewModel.toggleLiveMic() },
-                    onInterruptLiveSpeech = { viewModel.interruptLiveSpeech() }
+                    onInterruptLiveSpeech = { viewModel.interruptLiveSpeech() },
+                    onSelectLanguage = { viewModel.setLanguage(it) },
+                    onSelectVoicePersona = { viewModel.setVoicePersona(it) },
+                    audioRmsProducer = { viewModel.audioRmsFlow.value }
                 )
                 1 -> DeviceHubScreen(
                     deviceStatus = uiState.deviceStatus,
@@ -244,7 +247,9 @@ fun AssistantApp(viewModel: AssistantViewModel) {
                     onCancelEnrollment = { viewModel.cancelVoiceEnrollment() },
                     onTestVoiceMatch = { viewModel.testSpeakerVoiceMatch() },
                     onResetProfile = { viewModel.resetVoiceProfile() },
-                    onUpdateOwnerName = { viewModel.setOwnerName(it) }
+                    onUpdateOwnerName = { viewModel.setOwnerName(it) },
+                    onSelectVoicePersona = { viewModel.setVoicePersona(it) },
+                    onSetCustomVoiceParams = { pitch, rate -> viewModel.setCustomVoiceParameters(pitch, rate) }
                 )
                 3 -> RoutinesScreen(
                     routines = uiState.allRoutines,

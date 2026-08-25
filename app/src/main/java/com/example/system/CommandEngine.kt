@@ -59,11 +59,110 @@ object CommandEngine {
         }
 
         // Voice Biometrics & Security Commands
-        if (lower.contains("train voice") || lower.contains("enroll voice") || lower.contains("calibrate voice") || lower.contains("setup voice") || lower.contains("record voice")) {
+        if ((lower.contains("train") && lower.contains("voice")) || (lower.contains("enroll") && lower.contains("voice")) || (lower.contains("calibrate") && lower.contains("voice")) || lower.contains("setup voice") || lower.contains("record voice")) {
             return ParsedCommand(
                 actionType = ActionType.TRAIN_VOICE_PROFILE,
                 explanation = "Opening Jarvis Voice Biometrics calibration & enrollment setup.",
                 followUps = listOf("Test voice match", "Toggle voice lock", "Who are you")
+            )
+        }
+        if (lower.contains("test voice") || lower.contains("check voice") || lower.contains("verify voice") || lower.contains("do you recognize me") || lower.contains("is this my voice")) {
+            return ParsedCommand(
+                actionType = ActionType.TEST_VOICE_MATCH,
+                explanation = "Running live speaker verification against enrolled biometric voice profile.",
+                followUps = listOf("Train voice", "Toggle voice lock", "Check battery")
+            )
+        }
+
+        // Language Switching Commands (Bengali, Hindi, English, Spanish, etc.)
+        if (lower.contains("bengali") || lower.contains("bangla") || lower.contains("বাংলা") || lower.contains("বাংলায় কথা") || lower.contains("বাংলা ভাষা")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_LANGUAGE,
+                primaryParam = "BENGALI",
+                explanation = "Switching Jarvis language to Bengali (বাংলা).",
+                followUps = listOf("Speak in English", "Speak in Hindi", "Change voice to Friday")
+            )
+        }
+        if (lower.contains("hindi") || lower.contains("हिंदी") || lower.contains("हिन्दी") || lower.contains("हिंदी में बात") || lower.contains("हिंदी भाषा")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_LANGUAGE,
+                primaryParam = "HINDI",
+                explanation = "Switching Jarvis language to Hindi (हिंदी).",
+                followUps = listOf("Speak in Bengali", "Speak in English", "Change voice to Cyber")
+            )
+        }
+        if (lower.contains("english") || lower.contains("speak english") || lower.contains("talk in english")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_LANGUAGE,
+                primaryParam = if (lower.contains("us") || lower.contains("american")) "ENGLISH_US" else "ENGLISH_UK",
+                explanation = "Switching Jarvis language to English.",
+                followUps = listOf("Speak in Bengali", "Speak in Hindi", "Change voice")
+            )
+        }
+        if (lower.contains("spanish") || lower.contains("español")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_LANGUAGE,
+                primaryParam = "SPANISH",
+                explanation = "Switching Jarvis language to Spanish (Español).",
+                followUps = listOf("Speak in English", "Speak in Bengali")
+            )
+        }
+        if (lower.contains("change language") || lower.contains("switch language") || lower.contains("set language")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_LANGUAGE,
+                primaryParam = "TOGGLE",
+                explanation = "Opening language selector.",
+                followUps = listOf("Speak in Bengali", "Speak in Hindi", "Speak in English")
+            )
+        }
+
+        // Voice Persona / Voice Changer Commands
+        if (lower.contains("friday") || lower.contains("female voice") || lower.contains("voice friday") || lower.contains("switch to friday") || lower.contains("change to friday") || lower.contains("activate friday") || lower.contains("talk to friday")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_VOICE,
+                primaryParam = "FRIDAY_FEMALE",
+                explanation = "Switching AI voice persona to Friday (Iron Man Tactical Suit AI).",
+                followUps = listOf("Switch to Jarvis Classic", "Change voice to Cyber", "Let's talk live")
+            )
+        }
+        if (lower.contains("voice to cyber") || lower.contains("deep voice") || lower.contains("titan voice") || lower.contains("voice to titan") || lower.contains("robotic voice") || lower.contains("hulkbuster")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_VOICE,
+                primaryParam = "CYBER_DEEP",
+                explanation = "Switching AI voice persona to Hulkbuster (Deep Titan Core).",
+                followUps = listOf("Switch to Friday", "Switch to Jarvis Classic", "Speak in Hindi")
+            )
+        }
+        if (lower.contains("voice to swift") || lower.contains("echo voice") || lower.contains("fast voice") || lower.contains("faster voice") || lower.contains("karen")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_VOICE,
+                primaryParam = "ECHO_SWIFT",
+                explanation = "Switching AI voice persona to Karen (Tactical Fast AI).",
+                followUps = listOf("Switch to Friday", "Switch to Jarvis Classic")
+            )
+        }
+        if (lower.contains("voice to classic") || lower.contains("jarvis classic") || lower.contains("original voice") || lower.contains("default voice") || lower.contains("british voice") || lower.contains("switch to jarvis") || lower.contains("activate jarvis") || lower.contains("talk to jarvis")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_VOICE,
+                primaryParam = "JARVIS_CLASSIC",
+                explanation = "Switching AI voice persona to Jarvis Classic (Paul Bettany British Poise).",
+                followUps = listOf("Switch to Friday", "Switch to Cyber Deep")
+            )
+        }
+        if (lower.contains("voice to warm") || lower.contains("friendly voice") || lower.contains("natural voice") || lower.contains("pepper")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_VOICE,
+                primaryParam = "WARM_ASSISTANT",
+                explanation = "Switching AI voice persona to Pepper (Conversational Assistant).",
+                followUps = listOf("Switch to Friday", "Switch to Jarvis Classic")
+            )
+        }
+        if (lower.contains("change voice") || lower.contains("change your voice") || lower.contains("switch voice") || lower.contains("voice settings")) {
+            return ParsedCommand(
+                actionType = ActionType.CHANGE_VOICE,
+                primaryParam = "CYCLE",
+                explanation = "Cycling voice persona options.",
+                followUps = listOf("Switch to Friday", "Switch to Jarvis Classic", "Voice to Cyber")
             )
         }
         if (lower.contains("voice lock") || lower.contains("voice match") || lower.contains("lock voice") || lower.contains("only my voice") || lower.contains("enforce voice")) {
@@ -73,13 +172,6 @@ object CommandEngine {
                 primaryParam = if (isOff) "OFF" else "ON",
                 explanation = if (isOff) "Disabling Voice Match (Any voice allowed)." else "Enforcing Voice Biometric Lock (Owner voice only).",
                 followUps = listOf("Test voice match", "Train voice", "Lock screen wake")
-            )
-        }
-        if (lower.contains("test voice") || lower.contains("check voice") || lower.contains("verify voice") || lower.contains("do you recognize me") || lower.contains("is this my voice")) {
-            return ParsedCommand(
-                actionType = ActionType.TEST_VOICE_MATCH,
-                explanation = "Running live speaker verification against enrolled biometric voice profile.",
-                followUps = listOf("Train voice", "Toggle voice lock", "Check battery")
             )
         }
         if (lower.contains("lock screen wake") || lower.contains("always listen") || lower.contains("background listen") || lower.contains("listen when locked")) {

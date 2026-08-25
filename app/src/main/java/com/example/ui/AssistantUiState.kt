@@ -34,6 +34,12 @@ data class AssistantUiState(
     val liveTranscript: String = "",
     val liveInterimSpeech: String = "",
     val liveStatusText: String = "⚡ JARVIS LIVE ONLINE",
-    val isLiveMicMuted: Boolean = false
+    val isLiveMicMuted: Boolean = false,
+
+    // Multilingual & Voice Persona Customization
+    val activeLanguage: com.example.data.model.SupportedLanguage = com.example.data.model.SupportedLanguage.ENGLISH_UK,
+    val voicePersona: com.example.data.model.JarvisVoicePersona = com.example.data.model.JarvisVoicePersona.JARVIS_CLASSIC,
+    val customPitch: Float = 0.95f,
+    val customSpeechRate: Float = 1.03f
 )
 

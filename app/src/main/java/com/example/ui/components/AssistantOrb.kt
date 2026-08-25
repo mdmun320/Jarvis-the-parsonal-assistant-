@@ -44,7 +44,8 @@ fun AssistantOrb(
     isListening: Boolean,
     isSpeaking: Boolean,
     isProcessing: Boolean,
-    audioRms: Float,
+    audioRms: Float = 0f,
+    audioRmsProducer: (() -> Float)? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 140.dp
@@ -84,8 +85,6 @@ fun AssistantOrb(
         label = "glow"
     )
 
-    val dynamicScale = basePulse + (audioRms * 0.22f)
-
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -98,6 +97,8 @@ fun AssistantOrb(
             )
     ) {
         Canvas(modifier = Modifier.size(size)) {
+            val currentRms = audioRmsProducer?.invoke() ?: audioRms
+            val dynamicScale = basePulse + (currentRms * 0.22f)
             val center = Offset(size.toPx() / 2f, size.toPx() / 2f)
             val baseRadius = (size.toPx() / 2f) * 0.52f
 

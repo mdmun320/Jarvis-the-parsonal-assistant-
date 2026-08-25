@@ -99,6 +99,8 @@ fun VoiceLockScreen(
     onTestVoiceMatch: () -> Unit,
     onResetProfile: () -> Unit,
     onUpdateOwnerName: (String) -> Unit,
+    onSelectVoicePersona: (com.example.data.model.JarvisVoicePersona) -> Unit = {},
+    onSetCustomVoiceParams: (Float, Float) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     var showNameDialog by remember { mutableStateOf(false) }
@@ -121,7 +123,7 @@ fun VoiceLockScreen(
             ) {
                 Column {
                     Text(
-                        text = "VOICE BIOMETRICS & SECURITY",
+                        text = "VOICE BIOMETRICS & AI PERSONA",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.sp,
@@ -129,7 +131,7 @@ fun VoiceLockScreen(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Jarvis Voice Profile",
+                        text = "Iron Man AI & Voice Lock",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = SleekTextPrimary
@@ -158,6 +160,112 @@ fun VoiceLockScreen(
                             fontWeight = FontWeight.Bold,
                             color = if (profile.isVoiceMatchEnforced) SleekBlue else SleekTextSecondary
                         )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        // --- Voice Persona Selector Card (Jarvis vs Friday) ---
+        item {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = SleekSurface),
+                border = BorderStroke(1.dp, SleekBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RecordVoiceOver,
+                            contentDescription = "Voice Persona",
+                            tint = SleekBlue,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Text(
+                            text = "AI Voice Persona (Tony Stark AIs)",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SleekTextPrimary
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "Choose your active AI companion. Jarvis uses Paul Bettany's British butler tone, while Friday uses Kerry Condon's Irish tactical suit AI voice.",
+                        fontSize = 12.sp,
+                        color = SleekTextSecondary,
+                        lineHeight = 17.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Persona Options Grid
+                    com.example.data.model.JarvisVoicePersona.values().forEach { persona ->
+                        val isSelected = uiState.voicePersona == persona
+                        Surface(
+                            onClick = { onSelectVoicePersona(persona) },
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (isSelected) Color(0xFFEFF6FF) else SleekSurfaceElevated,
+                            border = BorderStroke(
+                                if (isSelected) 1.5.dp else 1.dp,
+                                if (isSelected) SleekBlue else SleekBorder
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .testTag("persona_option_${persona.name}")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = persona.title,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isSelected) SleekBlue else SleekTextPrimary
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = if (isSelected) SleekBlue else Color(0xFFF3F4F6)
+                                        ) {
+                                            Text(
+                                                text = persona.aiIdentity,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isSelected) Color.White else SleekTextSecondary,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(3.dp))
+                                    Text(
+                                        text = persona.description,
+                                        fontSize = 11.sp,
+                                        color = SleekTextSecondary
+                                    )
+                                }
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "Selected",
+                                        tint = SleekBlue,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

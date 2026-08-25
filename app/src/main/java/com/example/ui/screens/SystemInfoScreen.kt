@@ -67,6 +67,22 @@ fun SystemInfoScreen(
     modifier: Modifier = Modifier
 ) {
     val commandsCheatSheet = listOf(
+        "🌍 Multilingual Talk & Live Voice (Bengali, Hindi, English)" to listOf(
+            "\"Speak in Bengali\" / \"বাংলায় কথা বলো\"",
+            "\"Speak in Hindi\" / \"हिंदी में बात करो\"",
+            "\"Speak in English\" / \"Switch to English\"",
+            "\"Change voice to Friday\" (Female voice)",
+            "\"Change voice to Cyber\" (Deep titan voice)",
+            "\"Change voice to Jarvis Classic\""
+        ),
+        "💻 Software & Hardware Coding (All Languages)" to listOf(
+            "\"Write STM32 GPIO toggle code in C using HAL\"",
+            "\"Write Python async script with error handling\"",
+            "\"Create modern JavaScript fetch module with debounce\"",
+            "\"Explain and debug this code snippet\"",
+            "\"Write Kotlin Jetpack Compose UI component\"",
+            "\"Generate SQL schema and queries for user auth\""
+        ),
         "⚡ Gemini Live Mode (Continuous Duplex)" to listOf(
             "\"Jarvis, let's talk live\" or \"Start live mode\"",
             "Continuous real-time conversation just like Gemini Live",

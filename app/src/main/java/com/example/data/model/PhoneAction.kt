@@ -57,6 +57,10 @@ enum class ActionType {
     // Live Conversational Voice (Gemini Live)
     START_LIVE_MODE,
     
+    // Voice Persona & Multilingual Control
+    CHANGE_LANGUAGE,
+    CHANGE_VOICE,
+    
     // Conversational AI / General
     GENERAL_QUERY
 }

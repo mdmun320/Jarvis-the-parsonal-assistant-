@@ -39,16 +39,16 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
             voiceProfile = biometricsEngine.voiceProfile.value,
             messages = listOf(
                 ChatMessage(
-                    text = "Greetings, ${biometricsEngine.voiceProfile.value.ownerName}. I am J.A.R.V.I.S., your personal AI assistant powered by Gemini. I monitor your device vitals, automate tasks, enforce biometric voice security, and offer real-time live duplex voice conversation.",
+                    text = "Greetings, ${biometricsEngine.voiceProfile.value.ownerName}. I am J.A.R.V.I.S., your personal AI assistant and master coding engineer. I write, debug, and architect code in STM32/Embedded C, Python, JavaScript/TypeScript, Kotlin, Rust, and any programming language, alongside managing your device and voice biometrics.",
                     isUser = false,
                     suggestedActions = listOf(
                         "⚡ Let's talk live",
+                        "💻 STM32 Blink in C",
+                        "🐍 Python Data Script",
+                        "⚡ JavaScript Async Fetch",
                         "Turn on flashlight",
                         "Check battery status",
-                        "Set volume to 80%",
-                        "Test voice match",
-                        "System diagnostic",
-                        "Good morning routine"
+                        "System diagnostic"
                     )
                 )
             )
@@ -69,6 +69,8 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(liveInterimSpeech = partialText) }
         }
     )
+
+    val audioRmsFlow: StateFlow<Float> = voiceManager.audioRms
 
     init {
         // Collect notes from Room
@@ -106,11 +108,7 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                 }
             }
         }
-        viewModelScope.launch {
-            voiceManager.audioRms.collect { rms ->
-                _uiState.update { it.copy(audioRms = rms) }
-            }
-        }
+        // Isolate audioRms updates from main uiState to ensure ultra-smooth 60fps responsive UI
         viewModelScope.launch {
             voiceManager.liveTranscript.collect { transcript ->
                 _uiState.update { it.copy(liveTranscript = transcript) }
@@ -175,7 +173,12 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
             )
         }
         voiceManager.setLiveConversationMode(true)
-        val greeting = "Jarvis Live online. I am listening, ${biometricsEngine.voiceProfile.value.ownerName}. How may I help?"
+        val currentPersona = _uiState.value.voicePersona
+        val greeting = when (currentPersona) {
+            com.example.data.model.JarvisVoicePersona.FRIDAY_FEMALE -> "Friday Live online, Boss. What's the plan, Tony?"
+            com.example.data.model.JarvisVoicePersona.JARVIS_CLASSIC -> "Jarvis Live online, sir. Standing by for your instructions, Mr. Stark."
+            else -> "${currentPersona.title} online. I am listening, ${_uiState.value.voiceProfile.ownerName}. How may I help?"
+        }
         voiceManager.speak(greeting)
     }
 
@@ -223,6 +226,57 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun speakText(text: String) {
         voiceManager.speak(text)
+    }
+
+    fun setLanguage(language: com.example.data.model.SupportedLanguage, announce: Boolean = true) {
+        voiceManager.setLanguage(language)
+        _uiState.update {
+            it.copy(activeLanguage = language)
+        }
+        if (announce) {
+            val confirmation = when (language) {
+                com.example.data.model.SupportedLanguage.BENGALI -> "হ্যাঁ স্যার, আমি এখন বাংলায় কথা বলছি। আপনার জন্য কীভাবে সাহায্য করতে পারি?"
+                com.example.data.model.SupportedLanguage.HINDI -> "जी सर, भाषा हिंदी में सेट कर दी गई है। बताइए मैं क्या मदद करूँ?"
+                com.example.data.model.SupportedLanguage.SPANISH -> "Idioma cambiado a Español. A su servicio, señor."
+                com.example.data.model.SupportedLanguage.FRENCH -> "Langue changée en français. À votre service, monsieur."
+                com.example.data.model.SupportedLanguage.GERMAN -> "Sprache auf Deutsch umgestellt. Zu Ihren Diensten, mein Herr."
+                com.example.data.model.SupportedLanguage.ARABIC -> "تم تغيير اللغة إلى العربية. في خدمتك يا سيدي."
+                else -> "Language switched to ${language.displayName}. Jarvis online and ready, sir."
+            }
+            if (_uiState.value.autoTtsEnabled || _uiState.value.isLiveModeActive) {
+                voiceManager.speak(confirmation)
+            }
+        }
+    }
+
+    fun setVoicePersona(persona: com.example.data.model.JarvisVoicePersona, announce: Boolean = true) {
+        voiceManager.setVoicePersona(persona)
+        _uiState.update {
+            it.copy(
+                voicePersona = persona,
+                customPitch = persona.pitch,
+                customSpeechRate = persona.speechRate
+            )
+        }
+        if (announce) {
+            val greeting = when (persona) {
+                com.example.data.model.JarvisVoicePersona.FRIDAY_FEMALE -> "Voice persona switched to Friday. Running suit telemetry, Boss. How can I assist you, Tony?"
+                com.example.data.model.JarvisVoicePersona.JARVIS_CLASSIC -> "Jarvis Classic British vocal matrix engaged, sir. All subsystems online and at your command."
+                com.example.data.model.JarvisVoicePersona.CYBER_DEEP -> "Hulkbuster Titan armor vocal core activated. Heavy resonance online."
+                com.example.data.model.JarvisVoicePersona.ECHO_SWIFT -> "Karen high-speed tactical vocal pipeline active. Ready for ultra-fast processing."
+                com.example.data.model.JarvisVoicePersona.WARM_ASSISTANT -> "Pepper conversational assistant engaged. How can I help you manage your day?"
+            }
+            if (_uiState.value.autoTtsEnabled || _uiState.value.isLiveModeActive) {
+                voiceManager.speak(greeting)
+            }
+        }
+    }
+
+    fun setCustomVoiceParameters(pitch: Float, rate: Float) {
+        voiceManager.setCustomPitchAndRate(pitch, rate)
+        _uiState.update {
+            it.copy(customPitch = pitch, customSpeechRate = rate)
+        }
     }
 
     private fun handleVoiceSpoken(spokenText: String, rms: Float, features: List<Float>) {
@@ -291,6 +345,51 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                     startLiveConversation()
                     assistantResponseText = "Live conversational duplex mode initiated. Speak freely, sir."
                     actionDetails = "Jarvis Live Mode"
+                }
+
+                ActionType.CHANGE_LANGUAGE -> {
+                    val targetLang = when (parsed.primaryParam) {
+                        "BENGALI" -> com.example.data.model.SupportedLanguage.BENGALI
+                        "HINDI" -> com.example.data.model.SupportedLanguage.HINDI
+                        "ENGLISH_US" -> com.example.data.model.SupportedLanguage.ENGLISH_US
+                        "ENGLISH_UK" -> com.example.data.model.SupportedLanguage.ENGLISH_UK
+                        "SPANISH" -> com.example.data.model.SupportedLanguage.SPANISH
+                        "FRENCH" -> com.example.data.model.SupportedLanguage.FRENCH
+                        "GERMAN" -> com.example.data.model.SupportedLanguage.GERMAN
+                        "ARABIC" -> com.example.data.model.SupportedLanguage.ARABIC
+                        else -> {
+                            // Toggle / Cycle
+                            val all = com.example.data.model.SupportedLanguage.values()
+                            val nextIdx = (all.indexOf(_uiState.value.activeLanguage) + 1) % all.size
+                            all[nextIdx]
+                        }
+                    }
+                    setLanguage(targetLang, announce = false)
+                    assistantResponseText = when (targetLang) {
+                        com.example.data.model.SupportedLanguage.BENGALI -> "হ্যাঁ স্যার, আমি এখন বাংলায় কথা বলছি। আপনার জন্য কীভাবে সাহায্য করতে পারি?"
+                        com.example.data.model.SupportedLanguage.HINDI -> "जी सर, भाषा हिंदी में सेट कर दी गई है। बताइए मैं आपकी क्या मदद करूँ?"
+                        com.example.data.model.SupportedLanguage.SPANISH -> "Idioma cambiado a Español con éxito, señor."
+                        else -> "Language switched to ${targetLang.displayName} (${targetLang.nativeName})."
+                    }
+                    actionDetails = "Language: ${targetLang.displayName}"
+                }
+
+                ActionType.CHANGE_VOICE -> {
+                    val targetPersona = when (parsed.primaryParam) {
+                        "FRIDAY_FEMALE" -> com.example.data.model.JarvisVoicePersona.FRIDAY_FEMALE
+                        "CYBER_DEEP" -> com.example.data.model.JarvisVoicePersona.CYBER_DEEP
+                        "ECHO_SWIFT" -> com.example.data.model.JarvisVoicePersona.ECHO_SWIFT
+                        "WARM_ASSISTANT" -> com.example.data.model.JarvisVoicePersona.WARM_ASSISTANT
+                        "JARVIS_CLASSIC" -> com.example.data.model.JarvisVoicePersona.JARVIS_CLASSIC
+                        else -> {
+                            val all = com.example.data.model.JarvisVoicePersona.values()
+                            val nextIdx = (all.indexOf(_uiState.value.voicePersona) + 1) % all.size
+                            all[nextIdx]
+                        }
+                    }
+                    setVoicePersona(targetPersona, announce = false)
+                    assistantResponseText = "Voice persona switched to ${targetPersona.title}. ${targetPersona.description}."
+                    actionDetails = "Voice: ${targetPersona.title}"
                 }
 
                 ActionType.TRAIN_VOICE_PROFILE -> {
@@ -592,11 +691,13 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                 }
 
                 ActionType.GENERAL_QUERY -> {
-                    if (parsed.primaryParam.startsWith("I am J.A.R.V.I.S.") || parsed.primaryParam.startsWith("At your service")) {
+                    if (parsed.primaryParam.startsWith("I am J.A.R.V.I.S.") || parsed.primaryParam.startsWith("At your service") || parsed.primaryParam.startsWith("I'm F.R.I.D.A.Y.")) {
                         assistantResponseText = parsed.primaryParam
                     } else {
                         val history = _uiState.value.messages.map { it.text to it.isUser }
-                        assistantResponseText = geminiClient.queryGemini(command, history)
+                        val currentPersona = _uiState.value.voicePersona
+                        val owner = _uiState.value.voiceProfile.ownerName
+                        assistantResponseText = geminiClient.queryGemini(command, history, currentPersona, owner)
                     }
                 }
             }

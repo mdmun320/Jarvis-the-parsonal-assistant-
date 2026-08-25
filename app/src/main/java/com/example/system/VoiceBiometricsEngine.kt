@@ -47,6 +47,31 @@ class VoiceBiometricsEngine(private val context: Context) {
             "\"Jarvis, let's talk live and check my schedule\"",
             "\"Jarvis, set volume to 80% and initiate morning protocol\""
         )
+
+        /**
+         * Computes Cosine Similarity between two voice feature vectors (range: 0.0 to 1.0)
+         */
+        fun computeCosineSimilarity(v1: List<Float>, v2: List<Float>): Float {
+            if (v1.isEmpty() || v2.isEmpty() || v1.size != v2.size) return 0.85f
+
+            var dot = 0f
+            var norm1 = 0f
+            var norm2 = 0f
+
+            for (i in v1.indices) {
+                val a = v1[i]
+                val b = v2[i]
+                dot += a * b
+                norm1 += a * a
+                norm2 += b * b
+            }
+
+            val denominator = (sqrt(norm1) * sqrt(norm2)).coerceAtLeast(0.00001f)
+            return (dot / denominator).coerceIn(0f, 1f)
+        }
+
+        fun calculateCosineSimilarity(v1: List<Float>, v2: List<Float>): Float =
+            computeCosineSimilarity(v1, v2)
     }
 
     private fun loadProfile(): VoiceProfile {

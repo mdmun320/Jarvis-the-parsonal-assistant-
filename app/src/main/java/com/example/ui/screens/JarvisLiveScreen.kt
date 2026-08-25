@@ -32,21 +32,30 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -63,8 +72,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.model.JarvisVoicePersona
+import com.example.data.model.SupportedLanguage
 import com.example.ui.AssistantUiState
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JarvisLiveScreen(
     uiState: AssistantUiState,
@@ -72,8 +84,14 @@ fun JarvisLiveScreen(
     onToggleMic: () -> Unit,
     onInterruptSpeech: () -> Unit,
     onQuickAction: (String) -> Unit,
+    onSelectLanguage: (SupportedLanguage) -> Unit = {},
+    onSelectVoicePersona: (JarvisVoicePersona) -> Unit = {},
+    audioRmsProducer: (() -> Float)? = null,
     modifier: Modifier = Modifier
 ) {
+    var showLanguageSheet by remember { mutableStateOf(false) }
+    var showVoiceSheet by remember { mutableStateOf(false) }
+
     // Ambient Infinite Animations for Live Hologram
     val infiniteTransition = rememberInfiniteTransition(label = "jarvis_live_anim")
     
@@ -107,15 +125,19 @@ fun JarvisLiveScreen(
         label = "coreGlow"
     )
 
-    val liveQuickChips = listOf(
-        "⚡ Diagnostics",
-        "🔦 Flashlight",
-        "🔋 Battery",
-        "🔊 Volume 80%",
-        "⏰ Alarm 7 AM",
-        "💡 Deep Focus",
-        "🎙️ Voice test"
-    )
+    val liveQuickChips = remember {
+        listOf(
+            "🇧🇩 Speak Bengali",
+            "🇮🇳 Speak Hindi",
+            "🇬🇧 Speak English",
+            "👩 Voice Friday",
+            "🤖 Voice Cyber",
+            "⚡ Diagnostics",
+            "🔦 Flashlight",
+            "🔋 Battery",
+            "🎙️ Voice test"
+        )
+    }
 
     Box(
         modifier = modifier
@@ -151,7 +173,7 @@ fun JarvisLiveScreen(
                     border = BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.4f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -162,32 +184,91 @@ fun JarvisLiveScreen(
                                 .background(if (uiState.isLiveMicMuted) Color(0xFFEF4444) else Color(0xFF00E5FF))
                         )
                         Text(
-                            text = if (uiState.isLiveMicMuted) "MIC MUTED" else "GEMINI LIVE DUPLEX",
+                            text = if (uiState.isLiveMicMuted) "MIC MUTED" else "GEMINI LIVE",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.2.sp,
+                            letterSpacing = 1.1.sp,
                             color = if (uiState.isLiveMicMuted) Color(0xFFFCA5A5) else Color(0xFF38BDF8)
                         )
                     }
                 }
 
-                // Close Live Session Button
-                IconButton(
-                    onClick = onStopLive,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = Color(0xFF1E293B),
-                        contentColor = Color(0xFF94A3B8)
-                    ),
-                    modifier = Modifier
-                        .size(40.dp)
-                        .testTag("close_live_button")
+                // Language & Voice Quick Switchers in Live Mode
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close Live Talk",
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    // Language Switcher Chip
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF1E293B),
+                        border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.5f)),
+                        modifier = Modifier
+                            .clickable { showLanguageSheet = true }
+                            .testTag("live_language_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(text = uiState.activeLanguage.flagEmoji, fontSize = 13.sp)
+                            Text(
+                                text = uiState.activeLanguage.nativeName,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                        }
+                    }
+
+                    // Voice Persona Switcher Chip
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF1E293B),
+                        border = BorderStroke(1.dp, Color(0xFF818CF8).copy(alpha = 0.5f)),
+                        modifier = Modifier
+                            .clickable { showVoiceSheet = true }
+                            .testTag("live_voice_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.RecordVoiceOver,
+                                contentDescription = "Voice",
+                                tint = Color(0xFFA5B4FC),
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = uiState.voicePersona.title.split(" ").firstOrNull() ?: "Voice",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                        }
+                    }
+
+                    // Close Live Session Button
+                    IconButton(
+                        onClick = onStopLive,
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = Color(0xFF1E293B),
+                            contentColor = Color(0xFF94A3B8)
+                        ),
+                        modifier = Modifier
+                            .size(36.dp)
+                            .testTag("close_live_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Close Live Talk",
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
 
@@ -211,7 +292,8 @@ fun JarvisLiveScreen(
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val center = Offset(size.width / 2f, size.height / 2f)
                         val baseRadius = size.minDimension / 2.6f
-                        val rmsScale = 1.0f + (uiState.audioRms * 0.45f)
+                        val currentRms = audioRmsProducer?.invoke() ?: uiState.audioRms
+                        val rmsScale = 1.0f + (currentRms * 0.45f)
                         val activeScale = if (uiState.isSpeaking) wavePulse else rmsScale
 
                         // 1. Ambient outer aura
@@ -255,9 +337,9 @@ fun JarvisLiveScreen(
                                 ),
                                 center = center
                             ),
-                            radius = baseRadius * 0.95f * (1.0f + uiState.audioRms * 0.2f),
+                            radius = baseRadius * 0.95f * (1.0f + currentRms * 0.2f),
                             center = center,
-                            style = Stroke(width = (4f + uiState.audioRms * 6f).dp.toPx())
+                            style = Stroke(width = (4f + currentRms * 6f).dp.toPx())
                         )
                     }
 
@@ -453,6 +535,213 @@ fun JarvisLiveScreen(
                             modifier = Modifier.size(24.dp)
                         )
                     }
+                }
+            }
+        }
+
+        // --- Language Switcher Bottom Sheet ---
+        if (showLanguageSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showLanguageSheet = false },
+                containerColor = Color(0xFF0F172A),
+                contentColor = Color.White,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Language,
+                            contentDescription = null,
+                            tint = Color(0xFF38BDF8),
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Text(
+                            text = "Select Spoken & AI Language",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+
+                    SupportedLanguage.values().forEach { lang ->
+                        val isSelected = uiState.activeLanguage == lang
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected) Color(0xFF1E293B) else Color(0xFF0B132B),
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) Color(0xFF38BDF8) else Color(0xFF1E293B)
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    onSelectLanguage(lang)
+                                    showLanguageSheet = false
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Text(text = lang.flagEmoji, fontSize = 24.sp)
+                                    Column {
+                                        Text(
+                                            text = lang.nativeName,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                        Text(
+                                            text = lang.displayName,
+                                            fontSize = 12.sp,
+                                            color = Color(0xFF94A3B8)
+                                        )
+                                    }
+                                }
+                                if (isSelected) {
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = Color(0xFF0369A1)
+                                    ) {
+                                        Text(
+                                            text = "ACTIVE",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+            }
+        }
+
+        // --- Voice Persona Bottom Sheet ---
+        if (showVoiceSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showVoiceSheet = false },
+                containerColor = Color(0xFF0F172A),
+                contentColor = Color.White,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RecordVoiceOver,
+                            contentDescription = null,
+                            tint = Color(0xFFA5B4FC),
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Text(
+                            text = "Change AI Voice Persona",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+
+                    JarvisVoicePersona.values().forEach { persona ->
+                        val isSelected = uiState.voicePersona == persona
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected) Color(0xFF1E293B) else Color(0xFF0B132B),
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) Color(0xFF818CF8) else Color(0xFF1E293B)
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    onSelectVoicePersona(persona)
+                                    showVoiceSheet = false
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clip(CircleShape)
+                                            .background(if (isSelected) Color(0xFF4338CA) else Color(0xFF1E293B)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (persona.isFemalePreferred) Icons.Default.RecordVoiceOver else Icons.Default.GraphicEq,
+                                            contentDescription = null,
+                                            tint = if (isSelected) Color.White else Color(0xFF94A3B8),
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Column {
+                                        Text(
+                                            text = persona.title,
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                        Text(
+                                            text = persona.description,
+                                            fontSize = 12.sp,
+                                            color = Color(0xFF94A3B8)
+                                        )
+                                    }
+                                }
+                                if (isSelected) {
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = Color(0xFF4338CA)
+                                    ) {
+                                        Text(
+                                            text = "ACTIVE",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }
